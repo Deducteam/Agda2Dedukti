@@ -1,6 +1,6 @@
 cabal-version: 1.12
 
--- This file has been generated from package.yaml by hpack version 0.34.4.
+-- This file has been generated from package.yaml by hpack version 0.37.0.
 --
 -- see: https://github.com/sol/hpack
 
@@ -24,6 +24,7 @@ library
   exposed-modules:
       Compiler
       DkSyntax
+      RecordPatterns
   other-modules:
       Paths_Agda2Dedukti
   hs-source-dirs:
