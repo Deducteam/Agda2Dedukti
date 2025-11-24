@@ -1,4 +1,7 @@
 .stack-work/
+_build
+dist
+dist-newstyle
 TAGS
 *~
 *.hi
@@ -14,3 +17,9 @@ tests/output/dk/no-eta/*.dk*
 tests/output/lp/eta/*.lp*
 tests/output/lp/no-eta/*.lp*
 agda/
+
+
+# For nix users
+.direnv/**
+.envrc
+result
