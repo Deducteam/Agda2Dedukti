@@ -308,7 +308,7 @@ dkCompileDef dkOpts env@(mod,eta) _ def@(Defn {defCopy=isCopy, defName=n, theDef
 translateType :: DkModuleEnv -> EtaMode -> Type -> Maybe Nat -> TCM DkTerm
 -- a type is a term with a sort annotation (as in nat : Set0)
 -- to translate it, we extract the term and ignore the sort
-translateType env etaMode (El {unEl=ty}) i = translateTerm' env etaMode ty i
+translateType env etaMode (El {unEl=ty}) i = translateTerm' env etaMode (unSpine ty) i
 
 extractStaticity :: QName -> Defn -> TCM IsStatic
 extractStaticity _ (Axiom _)         = return Static
