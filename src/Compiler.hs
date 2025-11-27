@@ -771,18 +771,21 @@ substiSort l (DkPi s1 s2)  = DkPi (substiSort l s1) (substiSort l s2)
 substiSort _ DkDefaultSort = DkDefaultSort
 
 translateElim :: DkModuleEnv -> EtaMode -> DkTerm -> Elims -> TCM DkTerm
--- empty elimination, return the applying term
-translateElim env etaMode t []                  = return t
--- we have t applied to el = (e tl). the translation is given by translating
--- e, applying it to t and the callind translateElim env (t e) tl
-translateElim env etaMode t (el@(Apply e):tl)      = do
-  arg <- translateTerm env etaMode (unArg e)
-  translateElim env etaMode (DkApp t arg) tl
--- elimination have gone through unspining, so we cannot have proj eliminations
-translateElim env etaMode t (el@(Proj _ qn):tl)    = do
-  reportSDoc "toDk" 2 $ "    Pb with:" <+> pure (printTerm Top [] DkMode [] t) <+> prettyTCM el
-  error "Unspining not performed!"
-translateElim env etaMode t ((IApply _ _ _):tl) = error "Unexpected IApply"
+translateElim env etaMode t es = case es of
+  -- empty elimination, return the applying term
+  []                  -> return t
+  (el:tl) -> case el of
+    -- we have t applied to el = (e tl). the translation is given by translating
+    -- e, applying it to t and the callind translateElim env (t e) tl
+    Apply e -> do
+      reportSDoc "toDk.term" 20 $ "toDk translating Apply elim:" <+> prettyTCM e
+      arg <- translateTerm env etaMode (unArg e)
+      translateElim env etaMode (DkApp t arg) tl
+    -- elimination have gone through unspining, so we cannot have proj eliminations
+    Proj _ qn -> do
+      reportSDoc "toDk" 2 $ "    Pb with:" <+> pure (printTerm Top [] DkMode [] t) <+> prettyTCM el
+      error "Unspining not performed!"
+    IApply _ _ _ -> error "Unexpected IApply"
 
 translateTerm' :: DkModuleEnv -> EtaMode -> Term -> Maybe Nat -> TCM DkTerm
 -- Var is a variable possibly applied to a sequence of eliminations (x es)
@@ -888,7 +891,9 @@ translateTerm' env etaMode (MetaV {}) Nothing = error "Not implemented yet : Met
 translateTerm' env etaMode (DontCare t) Nothing = translateTerm env etaMode t
 translateTerm' env etaMode (Dummy _ _) Nothing = error "Not implemented yet : Dummy"
 
-translateTerm env etaMode t = translateTerm' env etaMode t Nothing
+translateTerm env etaMode t = do
+  reportSDoc "toDk.term" 20 $ "toDk translating term:" <+> prettyTCM t
+  translateTerm' env etaMode (unSpine t) Nothing
 
 extractSort :: DkModuleEnv -> EtaMode -> Sort -> TCM DkSort
 extractSort env etaMode (Type i)                  =
