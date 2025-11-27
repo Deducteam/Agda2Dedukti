@@ -1,4 +1,3 @@
-{-# LANGUAGE BangPatterns #-}
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE OverloadedStrings #-}
 
@@ -95,6 +94,8 @@ dkBackend' = Backend'
       --   of the given type maybe possibly erased.
       --   The answer should be 'False' if the compilation of the type
       --   is used by a third party, e.g. in a FFI binding.
+  , backendInteractTop = Nothing
+  , backendInteractHole = Nothing
   }
 
 ------------------------------------------------------------------------------
@@ -1084,6 +1085,8 @@ createEtaExpandSymbol () =
       -- guessing the following parammeters
       , clauseEllipsis    = NoEllipsis
       , clauseRecursive   = Nothing
+      , clauseCatchall    = NoCatchall
+      , clauseWhereModule = Nothing
     }
 
 etaExpandType :: QName -> Type -> TCM Type
