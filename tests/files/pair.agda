@@ -1,3 +1,5 @@
+{-# OPTIONS --large-indices #-}
+
 module pair where
 
 data X : Set where
