@@ -73,7 +73,7 @@ for file in $test_files ; do
 	echo -n "$option_name : "
 	# translation phase	
 	cd files
-	output=$(stack exec -- Agda2Dedukti-exe $option --outDir="../$(code_to_output_dir $option_code)" $(basename $file))
+	output=$(cabal run -- Agda2Dedukti-exe $option --outDir="../$(code_to_output_dir $option_code)" $(basename $file))
 	status=$?
 	cd ..	
 	if [ "$status" == "0" ] ; then
@@ -84,7 +84,7 @@ for file in $test_files ; do
 	    fi
 	else
 	    echo -e "\033[0;31m1) Translation failed with error:\033[0m"
-	    echo -e "stack exec -- Agda2Dedukti-exe $option --outDir=\"../$(code_to_output_dir $option_code)\" $(basename $file)"
+	    echo -e "cabal run -- Agda2Dedukti-exe $option --outDir=\"../$(code_to_output_dir $option_code)\" $(basename $file)"
 	    echo "$output"
 	    continue
 	fi

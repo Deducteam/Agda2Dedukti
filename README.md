@@ -6,10 +6,10 @@ This is a translator from the Agda proof assistant to an encoding of its logic i
 
 To install Agda2Dedukti you will need:
 
-- `stack >= 2.7.3`
-- `ghc >= 8.6.5`
+- `cabal >= 3.0.1`
+- `ghc >= 8.8.4`
 
-This translator is written as an Agda backend and thus needs it to run. However by running `stack build` Stack should already install an apropriate Agda version in a sandbox and proceed with the build of Agda2Dedukti  --- currently, we are using a branch of Agda in https://github.com/Deducteam/agda/tree/to_dk with a small modification, but in the future it should work with the master branch. 
+This translator is written as an Agda backend and thus needs it to run. However by running `cabal build` Cabal should already install an apropriate Agda version in a sandbox and proceed with the build of Agda2Dedukti.
 
 Once Agda2Dedukti is built, you can already translate Agda files. However, in order to typecheck them you will need to install Dedukti or Lambdapi. The following versions are checked to work.
 
@@ -28,10 +28,10 @@ The translator has two modes which are used to specify the target of the transla
 
 Explicitly, given an Agda file, we use the following commands to translate it to Dedukti or Lambdapi, with or without eta-conversion.
 ```
-stack exec -- Agda2Dedukti-exe --dk file.agda               (Dedukti, no eta)
-stack exec -- Agda2Dedukti-exe --dk --eta file.agda         (Dedukti, with eta)
-stack exec -- Agda2Dedukti-exe --dk --lp  file.agda         (Lambdapi, no eta)
-stack exec -- Agda2Dedukti-exe --dk --lp --eta file.agda    (Lambdapi, with eta)
+cabal run -- Agda2Dedukti-exe --dk file.agda               (Dedukti, no eta)
+cabal run -- Agda2Dedukti-exe --dk --eta file.agda         (Dedukti, with eta)
+cabal run -- Agda2Dedukti-exe --dk --lp  file.agda         (Lambdapi, no eta)
+cabal run -- Agda2Dedukti-exe --dk --lp --eta file.agda    (Lambdapi, with eta)
 ```
 
 If we are translating a file which uses Agda.Primitive into Lambdapi, then the translator will produce a file `Agda__Primitive.lp` which will not work. To get a working translator of Agda.Primitive, one should copy the file `Agda__Primitive-noEta.lp` (or `Agda__Primitive-eta.lp`) from `tests/output/lp` into the working directory, and rename it into `Agda__Primitive.lp`.
@@ -72,7 +72,7 @@ For debugging, one can use the option `-v keyword:level`. The main keyword used 
 
 For instance, to debug the translation of a file with level `20`, one should run
 ```
-stack exec -- Agda2Dedukti-exe --dk -v toDk:20 file.agda
+cabal run -- Agda2Dedukti-exe --dk -v toDk:20 file.agda
 ```
 
 ## Supported features
