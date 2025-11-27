@@ -24,7 +24,7 @@ The translator has two modes which are used to specify the target of the transla
 
 - Lambdapi mode : By default, the translator produces a Dedukti file, and the user needs to use the theory files in `theory/dk` to check the file. However, by using the `--lp` flag, the translator enters Lambdapi mode, and produces a Lambdapi file which needs to be checked with the theory files in `theory/lp`.
 
-- Eta-conversion mode : Agda is a proof assistant which has eta-equality in its conversion system. This is not always needed when translating proofs, but if it should be the case, the user can use the flag `--eta`, which produces a files that should be checked using the theory files with eta conversion. In this case, in the directory `theory/dk` (or `theory/lp/AgdaTheory`) we should use the files in the folder `eta`. Note that when using eta conversion the size of the files becomes much bigger, and some files that can be checked with Dedukti may not work with Lambdapi.
+- Eta-conversion mode : Agda is a proof assistant which has eta-equality in its conversion system. This is not always needed when translating proofs, but if it should be the case, the user can use the flag `--etaMode`, which produces a files that should be checked using the theory files with eta conversion. In this case, in the directory `theory/dk` (or `theory/lp/AgdaTheory`) we should use the files in the folder `eta`. Note that when using eta conversion the size of the files becomes much bigger, and some files that can be checked with Dedukti may not work with Lambdapi.
 
 Explicitly, given an Agda file, we use the following commands to translate it to Dedukti or Lambdapi, with or without eta-conversion.
 ```

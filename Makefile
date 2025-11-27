@@ -9,7 +9,7 @@ theory-objects:
 	cd theory/lp/AgdaTheory && make clean && make install
 
 # all tests
-test: theory-objects 
+test: theory-objects
 	cd tests && bash test.sh "1 2 3 4"
 
 # all tests, in verbose mode

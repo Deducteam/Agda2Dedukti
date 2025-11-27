@@ -429,7 +429,7 @@ decodedVersion env@(_,eta) etaMode nam i = do
     genVarsAux acc i (a:tl) =
       genVarsAux (((\x -> DkVar x i []) <$> (name2DkIdent <$> (nameOfBV i))):acc) (i+1) tl
     constructRhs :: [ContextEntry] -> Nat -> (DkTerm -> TCM DkTerm) -> DkTerm -> TCM DkTerm
-    constructRhs []                     _ clo t = clo t
+    constructRhs []                          _ clo t = clo t
     constructRhs (CtxVar a Dom{unDom=ty}:tl) i clo t = do
       va <- if etaMode then etaExpansion eta (raise (i+1) ty) (var i) else return $ var i
       vaPar <- reconstructParameters (raise (i+1) ty) va
