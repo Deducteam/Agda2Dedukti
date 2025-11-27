@@ -40,7 +40,7 @@ If we are translating a file which uses Agda.Primitive into Lambdapi, then the t
 
 Assuming that the working directory is the root of the project, then we can typecheck a Dedukti file (not using eta-conversion) with the following command. We should use the directory `theory/dk/eta/` if using eta-conversion.
 ```
-dkcheck -I theory/dk/noEta/ file.dk
+dk check -I theory/dk/noEta/ file.dk
 ```
 
 In order to typecheck a Lambdapi file, one should first run `make install` on `theory/lp/AgdaTheory`. Then it suffices to run the following command.
