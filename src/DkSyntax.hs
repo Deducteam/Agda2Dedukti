@@ -450,7 +450,7 @@ data IsStatic = Static | Defin | TypeConstr deriving (Show)
 
 keywords = ["Type", "def", "thm", "injective", "defac", "defacu", "symbol", "constant",
             "TYPE", "rule", "with", "builtin", "notation", "infix", "right", "left",
-            "associative", "commutative", "compute", "assert", "set", "prop", "U", "Sort",
+            "associative", "commutative", "compute", "assert", "set_", "prop", "U", "Sort",
             "∨", "□", "El", "⋄", "∀", "⇝", "⇝proj", "η", "⊕", "L", "z", "s", "as", "begin", "end"]
 
 encapsulate :: String -> String
@@ -567,7 +567,7 @@ pSucc LpMode = text "s"
 
 pSet :: DkMode -> Doc
 pSet DkMode = text "Agda.set"
-pSet LpMode = text "set"
+pSet LpMode = text "set_"
 
 pProp :: DkMode -> Doc
 pProp DkMode = text "Agda.prop"
