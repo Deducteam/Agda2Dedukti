@@ -15,10 +15,10 @@ rm -f files/*.agdai output/dk/eta/*.dk* output/dk/no-eta/*.dk* output/lp/eta/*.l
 
 code_to_option () {
 	echo "$1" \
-	| sed -e "s/1/--dk/g" \
-	| sed -e "s/2/--dk --eta/g" \
-	| sed -e "s/3/--dk --lp/g" \
-	| sed -e "s/4/--dk --lp --eta/g"
+	| sed -e "s/1/--no-projection-like --dk/g" \
+	| sed -e "s/2/--no-projection-like --dk --etaMode/g" \
+	| sed -e "s/3/--no-projection-like --dk --lp/g" \
+	| sed -e "s/4/--no-projection-like --dk --lp --etaMode/g"
 }
 
 code_to_option_name () {
@@ -71,11 +71,11 @@ for file in $test_files ; do
 	option=$(code_to_option "$option_code")
 	option_name=$(code_to_option_name "$option_code")
 	echo -n "$option_name : "
-	# translation phase	
+	# translation phase
 	cd files
-	output=$(stack exec -- Agda2Dedukti-exe $option --outDir="../$(code_to_output_dir $option_code)" $(basename $file))
+	output=$(cabal run -- Agda2Dedukti-exe $option --outDir="../$(code_to_output_dir $option_code)" $(basename $file))
 	status=$?
-	cd ..	
+	cd ..
 	if [ "$status" == "0" ] ; then
 	    echo -e -n "\033[0;32m1) Translation ok\033[0m "
 	    if [ $verbose == "1" ]; then
@@ -84,22 +84,22 @@ for file in $test_files ; do
 	    fi
 	else
 	    echo -e "\033[0;31m1) Translation failed with error:\033[0m"
-	    echo -e "stack exec -- Agda2Dedukti-exe $option --outDir=\"../$(code_to_output_dir $option_code)\" $(basename $file)"
+	    echo -e "cabal run -- Agda2Dedukti-exe $option --outDir=\"../$(code_to_output_dir $option_code)\" $(basename $file)"
 	    echo "$output"
 	    continue
 	fi
-	# typechecking phase	
+	# typechecking phase
 	typecheck_dir=$(code_to_typecheck_dir $option_code)
 	cd $typecheck_dir
 	# the output file does not contain '-', so we need to take them of
 	output=$(bash test.sh $(echo $basefilename | sed "s/[-]*//g"))
-	status=$?	
+	status=$?
 	cd ../../..
 	if [ "$status" == "0" ] ; then
 	    echo -e "\033[0;32m2) Typechecking ok\033[0m "
 	    if [ $verbose == "1" ]; then
 		echo "$output"
-	    fi	    
+	    fi
 	else
 	    echo -e "\033[0;31m2) Typechecking failed with error:\033[0m"
 	    echo "$output"

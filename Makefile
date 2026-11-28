@@ -1,15 +1,15 @@
 all: compile
 
 compile:
-	stack build
+	cabal build
 
 theory-objects:
-	cd theory/dk/eta && rm -f *.dko ; dkcheck -e univ.dk && dkcheck -e Agda.dk
-	cd theory/dk/noEta && rm -f *.dko ; dkcheck -e univ.dk && dkcheck -e Agda.dk
+	cd theory/dk/eta && rm -f *.dko ; dk check -e univ.dk && dk check -e Agda.dk
+	cd theory/dk/noEta && rm -f *.dko ; dk check -e univ.dk && dk check -e Agda.dk
 	cd theory/lp/AgdaTheory && make clean && make install
 
 # all tests
-test: theory-objects 
+test: theory-objects
 	cd tests && bash test.sh "1 2 3 4"
 
 # all tests, in verbose mode

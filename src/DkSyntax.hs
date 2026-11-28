@@ -11,11 +11,11 @@ import Data.Char
 -- hides (<>), as there was a conflit with the (<>) defined here
 import Prelude hiding ((<>))
 
-import Text.PrettyPrint
-
 import Agda.Syntax.Internal
 import qualified Agda.Syntax.Concrete.Name as CN
+import Agda.Syntax.Common.Pretty
 import Agda.Utils.Impossible
+import Agda.Utils.Null
 
 
 type DkModName = [String]
@@ -62,14 +62,14 @@ printDecl mods dkMode
                                 <> pCons dkMode
                   Static     -> pCons dkMode
   in
-  let transType = printTerm Nested mods dkMode [] defType in 
+  let transType = printTerm Nested mods dkMode [] defType in
   let transSort = printSort Nested mods dkMode [] defSort in
   defHead <> -- symbol + decoded declaration if we are declaring a type
-  prettyDk mods dkMode [] defName <+> -- definition name
-  text ":" <+> 
+  (prettyDk mods dkMode [] defName <+> -- definition name
+  text ":" <+>
   pEl dkMode <+> -- El or Agda.Term
   transSort <+> -- sort of the def
-  transType <> -- type of the def
+  transType) <> -- type of the def
   pEndDef dkMode <> -- .\n or ;\n
   specialDefRules -- extra rule declarations for special definitions
 
@@ -77,9 +77,9 @@ printDecodedDecl :: DkModName -> DkName -> DkMode -> DkTerm -> Doc
 printDecodedDecl mods (DkQualified _ pseudo id) dkMode defType =
   let defName = "TYPE__" ++ (concat (map (++ "__") pseudo)) ++ id in
   pCons dkMode <> -- constant symbol or empty
-  printIdent dkMode [] defName <+> -- definition name
+  (printIdent dkMode [] defName <+> -- definition name
   char ':' <+>
-  decodedType mods dkMode defType <> -- type of the def
+  decodedType mods dkMode defType) <> -- type of the def
   pEndDef dkMode -- .\n or ;\n
 
 decodedType :: DkModName -> DkMode -> DkTerm -> Doc
@@ -188,11 +188,11 @@ printRule :: DkModName -> DkMode -> DkRule -> Doc
 printRule mods dkMode
   (DkRule {context=ctx, headsymb=hdSymb, patts=patts, rhs=rhs}) =
   let varList = concat (map usedIndex patts) in
-  let boundCtx = extractRealCtx varList ctx in    
+  let boundCtx = extractRealCtx varList ctx in
   let lhs = prettyDk mods dkMode boundCtx hdSymb <+>
             hsep (map (printPattern Nested mods dkMode boundCtx) patts) in
   let printedRhs = printTerm Top mods dkMode boundCtx rhs in
-  let printedCtx = 
+  let printedCtx =
         brackets (hsep (punctuate (char ',')
                         (map (printIdent dkMode []) (reverse boundCtx)))) in
   pRewRule dkMode printedCtx lhs printedRhs
@@ -246,18 +246,18 @@ printTerm pos mods dkMode boundCtx (DkSort s)               =
   paren pos $
     pCode dkMode <+> printSort Nested mods dkMode boundCtx s
 printTerm pos mods dkMode boundCtx (DkProd domSort coDomSort varName domTy coDomTy) =
-  let trDomSort   = printSort Nested mods dkMode boundCtx domSort in    
+  let trDomSort   = printSort Nested mods dkMode boundCtx domSort in
   let trCoDomSort = printSort Nested mods dkMode boundCtx coDomSort in
-  let trDomTy     = printTerm Nested mods dkMode boundCtx domTy in    
+  let trDomTy     = printTerm Nested mods dkMode boundCtx domTy in
   let trCoDomTy   = printTerm Nested mods dkMode boundCtx coDomTy in
   let coDom       = parens (pAbs dkMode (printIdent dkMode boundCtx varName) Nothing
                             <+> trCoDomTy) in
   paren pos $ pPi dkMode <+> trDomSort <+> trCoDomSort <+> trDomTy <+> coDom
 printTerm pos mods dkMode boundCtx
   (DkProjProd domSort coDomSort varName domTy coDomTy) =
-  let trDomSort   = printSort Nested mods dkMode boundCtx domSort in    
+  let trDomSort   = printSort Nested mods dkMode boundCtx domSort in
   let trCoDomSort = printSort Nested mods dkMode boundCtx coDomSort in
-  let trDomTy     = printTerm Nested mods dkMode boundCtx domTy in    
+  let trDomTy     = printTerm Nested mods dkMode boundCtx domTy in
   let trCoDomTy   = printTerm Nested mods dkMode boundCtx coDomTy in
   let coDom       = parens (pAbs dkMode (printIdent dkMode boundCtx varName) Nothing <+>
                             trCoDomTy) in
@@ -265,7 +265,7 @@ printTerm pos mods dkMode boundCtx
 
 printTerm pos mods dkMode boundCtx (DkQuantifLevel sort varName coDom)   =
   let trSort     = printSort Top mods dkMode boundCtx sort in
-  let trCoDom    = printTerm Top mods dkMode boundCtx coDom in    
+  let trCoDom    = printTerm Top mods dkMode boundCtx coDom in
   let trAbsSort  = parens $
                    pAbs dkMode (printIdent dkMode boundCtx varName) Nothing <+> trSort in
   let trAbsCoDom = parens $
@@ -321,7 +321,7 @@ data DkBuiltin =
   | DkString String
    deriving (Show)
 
-printBuiltin :: Position -> DkModName -> 
+printBuiltin :: Position -> DkModName ->
                 DkMode -> DkCtx -> DkBuiltin -> Doc
 printBuiltin pos mods dkMode boundCtx (DkNat i) =
   printTerm pos mods dkMode boundCtx (fromBuiltinNat i)
@@ -391,7 +391,7 @@ printPattern pos mods dkMode boundCtx (DkLambda n t) =
 printPattern pos mods dkMode boundCtx (DkPattBuiltin t) =
   printTerm pos mods dkMode boundCtx t
 
--- THE FOLLOWING SHOULD BE RECHECKED  
+-- THE FOLLOWING SHOULD BE RECHECKED
 -- We do not guard variables, since non-linear rules are more efficient.
 -- For certain cases in dedukti, if we print a guarded variable
 -- without the brackets it will complain
@@ -400,7 +400,7 @@ printPattern pos mods dkMode boundCtx (DkGuarded (DkDB n _)) =
   case dkMode of
     DkMode -> printIdent dkMode boundCtx n
     LpMode -> text "_"
-  
+
 printPattern pos mods dkMode boundCtx (DkGuarded t) =
   case dkMode of
     DkMode -> braces (printTerm Top mods dkMode boundCtx t)
@@ -428,7 +428,7 @@ data DkName =
 
 instance PrettyDk DkName where
   prettyDk mods dkMode boundCtx (DkSpecial TermSymb)       = pEl dkMode
-  prettyDk mods dkMode boundCtx (DkSpecial EtaExpandSymb)  = pEta dkMode  
+  prettyDk mods dkMode boundCtx (DkSpecial EtaExpandSymb)  = pEta dkMode
   prettyDk mods dkMode boundCtx (DkLocal n)            = printIdent dkMode boundCtx n
   prettyDk mods dkMode boundCtx (DkQualified qualif pseudo n) =
     let modName =
@@ -445,12 +445,12 @@ printIdent dkMode boundCtx name =
   if (dkMode == LpMode) && (elem name boundCtx)
   then text $ "$" ++ (encapsulate newName)
   else text $ (encapsulate newName)
-  
+
 data IsStatic = Static | Defin | TypeConstr deriving (Show)
 
 keywords = ["Type", "def", "thm", "injective", "defac", "defacu", "symbol", "constant",
             "TYPE", "rule", "with", "builtin", "notation", "infix", "right", "left",
-            "associative", "commutative", "compute", "assert", "set", "prop", "U", "Sort",
+            "associative", "commutative", "compute", "assert", "set_", "prop", "U", "Sort",
             "∨", "□", "El", "⋄", "∀", "⇝", "⇝proj", "η", "⊕", "L", "z", "s", "as", "begin", "end"]
 
 encapsulate :: String -> String
@@ -484,7 +484,7 @@ type DkDocs = (Doc, Doc, Doc)
 toDkDocs ::  DkModName -> DkMode -> DkDefinition -> DkDocs
 toDkDocs mods dkMode def =
   case staticity def of
-    TypeConstr -> 
+    TypeConstr ->
       ( printDecl mods dkMode def <> hcat (printRules mods decoding dkMode def)
       , empty
       , (hcat $ printRules mods (not . decoding) dkMode def) <+> text "\n")
@@ -523,18 +523,18 @@ pAbs :: DkMode -> Doc -> Maybe Doc -> Doc
 pAbs DkMode var mayAbsType = var <+>
                              maybe empty (\x -> text ":" <+> x) mayAbsType <+>
                              text "=>"
-pAbs LpMode var mayAbsType = text "λ" <+>
+pAbs LpMode var mayAbsType = (text "λ" <+>
                              var <+>
-                             maybe empty (\x -> text ":" <+> x) mayAbsType <>
+                             maybe empty (\x -> text ":" <+> x) mayAbsType) <>
                              text ","
 
 pProd :: DkMode -> Doc -> Maybe Doc -> Doc
 pProd DkMode var mayCoDomType = parens (var <+>
                                 maybe empty (\x -> text ":" <+> x) mayCoDomType) <+>
                                 text "->"
-pProd LpMode var mayCoDomType = text "Π" <+>
+pProd LpMode var mayCoDomType = (text "Π" <+>
                                 var <+>
-                                maybe empty (\x -> text ":" <+> x) mayCoDomType <>
+                                maybe empty (\x -> text ":" <+> x) mayCoDomType) <>
                                 text ","
 
 pRewrites :: DkMode -> Doc
@@ -567,7 +567,7 @@ pSucc LpMode = text "s"
 
 pSet :: DkMode -> Doc
 pSet DkMode = text "Agda.set"
-pSet LpMode = text "set"
+pSet LpMode = text "set_"
 
 pProp :: DkMode -> Doc
 pProp DkMode = text "Agda.prop"
@@ -590,15 +590,15 @@ pCons DkMode = empty
 pCons LpMode = text "constant symbol "
 
 pRewRule :: DkMode -> Doc -> Doc -> Doc -> Doc
-pRewRule DkMode ruleCtx lhs rhs = ruleCtx <+>
+pRewRule DkMode ruleCtx lhs rhs = (ruleCtx <+>
                                   lhs <+>
                                   text "-->" <+>
-                                  rhs <>
+                                  rhs) <>
                                   text ".\n"
-pRewRule LpMode ruleCtx lhs rhs = text "rule" <+>
+pRewRule LpMode ruleCtx lhs rhs = (text "rule" <+>
                                   lhs <+>
                                   text "↪" <+>
-                                  rhs <>
+                                  rhs) <>
                                   text ";\n"
 
 pType :: DkMode -> Doc

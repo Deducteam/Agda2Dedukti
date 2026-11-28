@@ -6,10 +6,10 @@ This is a translator from the Agda proof assistant to an encoding of its logic i
 
 To install Agda2Dedukti you will need:
 
-- `stack >= 2.7.3`
-- `ghc >= 8.6.5`
+- `cabal >= 3.0.1`
+- `ghc >= 8.8.4`
 
-This translator is written as an Agda backend and thus needs it to run. However by running `stack build` Stack should already install an apropriate Agda version in a sandbox and proceed with the build of Agda2Dedukti  --- currently, we are using a branch of Agda in https://github.com/Deducteam/agda/tree/to_dk with a small modification, but in the future it should work with the master branch. 
+This translator is written as an Agda backend and thus needs it to run. However by running `cabal build` Cabal should already install an apropriate Agda version in a sandbox and proceed with the build of Agda2Dedukti.
 
 Once Agda2Dedukti is built, you can already translate Agda files. However, in order to typecheck them you will need to install Dedukti or Lambdapi. The following versions are checked to work.
 
@@ -24,14 +24,14 @@ The translator has two modes which are used to specify the target of the transla
 
 - Lambdapi mode : By default, the translator produces a Dedukti file, and the user needs to use the theory files in `theory/dk` to check the file. However, by using the `--lp` flag, the translator enters Lambdapi mode, and produces a Lambdapi file which needs to be checked with the theory files in `theory/lp`.
 
-- Eta-conversion mode : Agda is a proof assistant which has eta-equality in its conversion system. This is not always needed when translating proofs, but if it should be the case, the user can use the flag `--eta`, which produces a files that should be checked using the theory files with eta conversion. In this case, in the directory `theory/dk` (or `theory/lp/AgdaTheory`) we should use the files in the folder `eta`. Note that when using eta conversion the size of the files becomes much bigger, and some files that can be checked with Dedukti may not work with Lambdapi.
+- Eta-conversion mode : Agda is a proof assistant which has eta-equality in its conversion system. This is not always needed when translating proofs, but if it should be the case, the user can use the flag `--etaMode`, which produces a files that should be checked using the theory files with eta conversion. In this case, in the directory `theory/dk` (or `theory/lp/AgdaTheory`) we should use the files in the folder `eta`. Note that when using eta conversion the size of the files becomes much bigger, and some files that can be checked with Dedukti may not work with Lambdapi.
 
 Explicitly, given an Agda file, we use the following commands to translate it to Dedukti or Lambdapi, with or without eta-conversion.
 ```
-stack exec -- Agda2Dedukti-exe --dk file.agda               (Dedukti, no eta)
-stack exec -- Agda2Dedukti-exe --dk --eta file.agda         (Dedukti, with eta)
-stack exec -- Agda2Dedukti-exe --dk --lp  file.agda         (Lambdapi, no eta)
-stack exec -- Agda2Dedukti-exe --dk --lp --eta file.agda    (Lambdapi, with eta)
+cabal run -- Agda2Dedukti-exe --dk file.agda               (Dedukti, no eta)
+cabal run -- Agda2Dedukti-exe --dk --eta file.agda         (Dedukti, with eta)
+cabal run -- Agda2Dedukti-exe --dk --lp  file.agda         (Lambdapi, no eta)
+cabal run -- Agda2Dedukti-exe --dk --lp --eta file.agda    (Lambdapi, with eta)
 ```
 
 If we are translating a file which uses Agda.Primitive into Lambdapi, then the translator will produce a file `Agda__Primitive.lp` which will not work. To get a working translator of Agda.Primitive, one should copy the file `Agda__Primitive-noEta.lp` (or `Agda__Primitive-eta.lp`) from `tests/output/lp` into the working directory, and rename it into `Agda__Primitive.lp`.
@@ -40,7 +40,7 @@ If we are translating a file which uses Agda.Primitive into Lambdapi, then the t
 
 Assuming that the working directory is the root of the project, then we can typecheck a Dedukti file (not using eta-conversion) with the following command. We should use the directory `theory/dk/eta/` if using eta-conversion.
 ```
-dkcheck -I theory/dk/noEta/ file.dk
+dk check -I theory/dk/noEta/ file.dk
 ```
 
 In order to typecheck a Lambdapi file, one should first run `make install` on `theory/lp/AgdaTheory`. Then it suffices to run the following command.
@@ -72,7 +72,7 @@ For debugging, one can use the option `-v keyword:level`. The main keyword used 
 
 For instance, to debug the translation of a file with level `20`, one should run
 ```
-stack exec -- Agda2Dedukti-exe --dk -v toDk:20 file.agda
+cabal run -- Agda2Dedukti-exe --dk -v toDk:20 file.agda
 ```
 
 ## Supported features
